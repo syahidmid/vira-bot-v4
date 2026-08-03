@@ -1,14 +1,10 @@
 
 // Inisialisasi database menggunakan miniSheetDB2
 
-function getSpreadsheetId() {
-  var id = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
-  if (!id) throw new Error('SPREADSHEET_ID belum diset di Script Properties.');
-  return id;
-}
+const VIRA_SPREADSHEET_ID = SpreadsheetApp.getActiveSpreadsheet().getId();
 
 function getDbTransactions() {
-  return new miniSheetDB2.init(getSpreadsheetId(), "Transactions", {
+  return new miniSheetDB2.init(VIRA_SPREADSHEET_ID, "Transactions", {
     col_length: 9,
     row_start: 2,
     col_start: 1,
@@ -17,7 +13,7 @@ function getDbTransactions() {
 }
 
 function getDbCatAndTag() {
-  return new miniSheetDB2.init(getSpreadsheetId(), "Query", {
+  return new miniSheetDB2.init(VIRA_SPREADSHEET_ID, "Query", {
     col_length: 5,
     col_start: 1,
     row_start: 2,
