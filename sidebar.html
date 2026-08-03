@@ -113,6 +113,13 @@
   ══════════════════════════════ -->
   <div class="tab-panel active" id="tab-connection">
 
+    <? if (setupMode) { ?>
+    <div class="setup-banner">
+      <b>Panel ini belum terkunci.</b>
+      Siapa pun yang tahu alamatnya bisa membukanya. Isi <b>Kata Sandi Panel</b> di bawah untuk menguncinya.
+    </div>
+    <? } ?>
+
     <div class="section">
       <div class="section-header">Kredensial Bot</div>
       <div class="list-card">
@@ -135,6 +142,26 @@
 
     <button class="btn-full btn-primary" id="connectButton" onclick="connect()"
       style="margin-bottom:20px">Hubungkan</button>
+
+    <!-- Kata sandi panel. Ditampilkan menonjol saat belum diset, karena
+         selama kosong panel ini terbuka untuk siapa pun yang tahu URL-nya. -->
+    <div class="section">
+      <div class="section-header">Kata Sandi Panel</div>
+      <div class="list-card">
+        <div class="field-row">
+          <label class="field-label">Kata Sandi</label>
+          <div class="field-input-wrap">
+            <input type="password" id="adminToken" placeholder="Minimal 8 karakter">
+            <button class="eye-btn" onclick="toggleVis('adminToken',this)">👁</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint-row" id="adminTokenHint">
+        💡 Mengunci halaman ini. Setelah disimpan, panel hanya bisa dibuka lewat alamat yang memuat kata sandinya.
+      </div>
+    </div>
+    <button class="btn-full btn-primary" id="adminTokenButton" onclick="saveAdminTokenFromPanel()"
+      style="margin-bottom:20px">Simpan Kata Sandi</button>
 
     <div class="section">
       <div class="section-header">Cara Mulai</div>

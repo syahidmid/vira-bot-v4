@@ -115,8 +115,40 @@
       google.script.run.withSuccessHandler(function (v) {
         document.getElementById('telegramId').value = v.telegramId || '';
         document.getElementById('deploymentId').value = v.deploymentId || '';
+        document.getElementById('adminToken').value = v.adminToken || '';
         document.getElementById('ownerChatId').value = '';  // owner ID not stored
       }).getBotAndDeploymentIds();
+    }
+
+    function saveAdminTokenFromPanel() {
+      var input = document.getElementById('adminToken');
+      var btn = document.getElementById('adminTokenButton');
+      var value = (input.value || '').trim();
+
+      if (value.length < 8) { toast('⚠️ Kata sandi minimal 8 karakter'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Menyimpan...';
+      google.script.run
+        .withSuccessHandler(function (saved) {
+          btn.disabled = false;
+          btn.innerHTML = 'Simpan Kata Sandi';
+          toast('✅ Kata sandi panel tersimpan');
+          // Alamat panel berubah begitu token diset. Tampilkan yang baru,
+          // kalau tidak pengguna terkunci di luar saat memuat ulang.
+          var url = location.href.split('?')[0] + '?token=' + encodeURIComponent(saved);
+          var hint = document.getElementById('adminTokenHint');
+          hint.innerHTML = '🔖 Simpan alamat ini untuk membuka panel lain kali:<br>' +
+            '<span style="word-break:break-all">' + url + '</span>';
+          var banner = document.querySelector('.setup-banner');
+          if (banner) banner.remove();
+        })
+        .withFailureHandler(function (e) {
+          btn.disabled = false;
+          btn.innerHTML = 'Simpan Kata Sandi';
+          toast('❌ ' + e.message);
+        })
+        .saveAdminToken(value);
     }
 
 

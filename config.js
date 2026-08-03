@@ -56,8 +56,13 @@ function deleteFromSheet(key) {
 //  SIDEBAR — dipanggil dari HTML
 // ═══════════════════════════════════════════════
 
+// Kunci yang wajib hidup di Script Properties, bukan di sheet _config:
+// dibaca doGet sebelum spreadsheet tersentuh, dan tidak boleh ikut terbawa
+// saat spreadsheet di-copy orang lain.
+var SCRIPT_PROP_KEYS = ['TELEGRAM_BOT_TOKEN', 'DEPLOYMENT_ID', 'ADMIN_TOKEN'];
+
 function saveValue(key, value) {
-  if (key === 'TELEGRAM_BOT_TOKEN' || key === 'DEPLOYMENT_ID') {
+  if (SCRIPT_PROP_KEYS.indexOf(key) !== -1) {
     PropertiesService.getScriptProperties().setProperty(key, value);
   } else {
     saveToSheet(key, value);
@@ -65,10 +70,24 @@ function saveValue(key, value) {
 }
 
 function getValue(key) {
-  if (key === 'TELEGRAM_BOT_TOKEN' || key === 'DEPLOYMENT_ID') {
+  if (SCRIPT_PROP_KEYS.indexOf(key) !== -1) {
     return PropertiesService.getScriptProperties().getProperty(key) || '';
   }
   return getFromSheet(key);
+}
+
+/**
+ * Simpan kata sandi panel. Mengembalikan nilainya supaya panel bisa langsung
+ * menyusun URL ber-token — tanpa itu, pengguna terkunci di luar setelah
+ * menyimpan token pertama karena tidak tahu alamat barunya.
+ */
+function saveAdminToken(value) {
+  var v = String(value == null ? '' : value).trim();
+  if (v.length < 8) {
+    throw new Error('Kata sandi panel minimal 8 karakter.');
+  }
+  PropertiesService.getScriptProperties().setProperty('ADMIN_TOKEN', v);
+  return v;
 }
 
 /** Load semua config untuk sidebar Connection tab */
@@ -76,7 +95,8 @@ function getBotAndDeploymentIds() {
   const props = PropertiesService.getScriptProperties();
   return {
     telegramId: props.getProperty('TELEGRAM_BOT_TOKEN') || '',
-    deploymentId: props.getProperty('DEPLOYMENT_ID') || ''
+    deploymentId: props.getProperty('DEPLOYMENT_ID') || '',
+    adminToken: props.getProperty('ADMIN_TOKEN') || ''
   };
 }
 

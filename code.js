@@ -11,15 +11,24 @@ function doGet(e) {
   var token = params.token || '';
   var adminToken = PropertiesService.getScriptProperties().getProperty('ADMIN_TOKEN') || '';
 
+  // Belum ada token: buka panel supaya token pertama bisa diisi dari sana.
+  // Tanpa ini panel terkunci oleh properti yang hanya bisa diisi lewat panel.
+  // Celahnya sempit — URL-nya sudah dilindungi deployment ID yang tak tertebak,
+  // dan tertutup begitu token pertama disimpan.
   if (!adminToken) {
-    return HtmlService.createHtmlOutput('<h2>Setup: set ADMIN_TOKEN in Script Properties first.</h2>');
+    return renderAdminPanel_(true);
   }
   if (token !== adminToken) {
     return HtmlService.createHtmlOutput('<h2>401 Unauthorized</h2><p>Append ?token=YOUR_ADMIN_TOKEN to the URL.</p>');
   }
 
-  return HtmlService.createTemplateFromFile('sidebar')
-    .evaluate()
+  return renderAdminPanel_(false);
+}
+
+function renderAdminPanel_(setupMode) {
+  var t = HtmlService.createTemplateFromFile('sidebar');
+  t.setupMode = setupMode;
+  return t.evaluate()
     .setTitle('Vira Bot V4 Admin')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
