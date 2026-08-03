@@ -1,0 +1,7 @@
+# Tes berjalan di Node, bukan Apps Script. require() di file ini dieksekusi
+# saat proyek dimuat dan akan mematikan seluruh bot kalau ikut terkirim.
+test/**
+node_modules/**
+.git/**
+**/*.md
+.claspignore
